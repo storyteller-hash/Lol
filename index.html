@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NPC LIVES — Текстовый квест</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Cinzel:wght@400;700&family=Orbitron:wght@400;700;900&display=swap');
+
+:root {
+  --bg: #0a0a0f; --panel: #0f0f1a; --border: #1a1a2e;
+  --accent: #00ff88; --accent2: #ff6b35; --accent3: #7b61ff;
+  --text: #c8d6e5; --dim: #4a5568;
+  --glow: 0 0 20px rgba(0,255,136,0.3); --glow2: 0 0 20px rgba(255,107,53,0.3);
+  --scan-color: rgba(0,255,136,0.015);
+}
+body.theme-witcher { --bg:#0a0c07;--panel:#0d0f09;--border:#1c2010;--accent:#a8d060;--accent2:#c8860a;--accent3:#7cb87a;--scan-color:rgba(168,208,96,0.015);--glow:0 0 20px rgba(168,208,96,0.35);--glow2:0 0 20px rgba(200,134,10,0.35); }
+body.theme-cyberpunk { --bg:#08060f;--panel:#0c0814;--border:#1e1030;--accent:#ff2d78;--accent2:#00e5ff;--accent3:#ff9500;--scan-color:rgba(255,45,120,0.015);--glow:0 0 20px rgba(255,45,120,0.4);--glow2:0 0 20px rgba(0,229,255,0.4); }
+body.theme-skyrim { --bg:#08090f;--panel:#0d0e18;--border:#1a1c2e;--accent:#7b8fff;--accent2:#c0a060;--accent3:#a0c8ff;--scan-color:rgba(123,143,255,0.015);--glow:0 0 20px rgba(123,143,255,0.35);--glow2:0 0 20px rgba(192,160,96,0.35); }
+body.theme-fallout { --bg:#0c0a04;--panel:#100d06;--border:#261e08;--accent:#f5c518;--accent2:#e55a00;--accent3:#88c040;--scan-color:rgba(245,197,24,0.015);--glow:0 0 20px rgba(245,197,24,0.35);--glow2:0 0 20px rgba(229,90,0,0.35); }
+body.theme-mass-effect { --bg:#04080f;--panel:#060c14;--border:#0c1828;--accent:#00d4ff;--accent2:#ff6030;--accent3:#40a8ff;--scan-color:rgba(0,212,255,0.015);--glow:0 0 20px rgba(0,212,255,0.35);--glow2:0 0 20px rgba(255,96,48,0.35); }
+body.theme-dark-souls { --bg:#080808;--panel:#0c0c0c;--border:#1a1414;--accent:#c8a060;--accent2:#a02020;--accent3:#808090;--scan-color:rgba(200,160,96,0.015);--glow:0 0 20px rgba(200,160,96,0.35);--glow2:0 0 20px rgba(160,32,32,0.35); }
+body.theme-rdr2 { --bg:#0a0806;--panel:#0f0c08;--border:#251c12;--accent:#d4884a;--accent2:#c8b050;--accent3:#a06030;--scan-color:rgba(212,136,74,0.015);--glow:0 0 20px rgba(212,136,74,0.35);--glow2:0 0 20px rgba(200,176,80,0.35); }
+body.theme-elden-ring { --bg:#06080c;--panel:#090c12;--border:#181c28;--accent:#d4a820;--accent2:#7840c0;--accent3:#a0c8e8;--scan-color:rgba(212,168,32,0.015);--glow:0 0 20px rgba(212,168,32,0.4);--glow2:0 0 20px rgba(120,64,192,0.4); }
+body.theme-metro { --bg:#060808;--panel:#090c0c;--border:#121c1c;--accent:#40c090;--accent2:#c04020;--accent3:#80b0b0;--scan-color:rgba(64,192,144,0.015);--glow:0 0 20px rgba(64,192,144,0.35);--glow2:0 0 20px rgba(192,64,32,0.35); }
+body.theme-witcher3 { --bg:#090a06;--panel:#0d0e09;--border:#1e201a;--accent:#e0c060;--accent2:#c06840;--accent3:#90b060;--scan-color:rgba(224,192,96,0.015);--glow:0 0 20px rgba(224,192,96,0.35);--glow2:0 0 20px rgba(192,104,64,0.35); }
+
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monospace;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;transition:background 0.7s,color 0.7s;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,var(--scan-color) 2px,var(--scan-color) 4px);pointer-events:none;z-index:0;}
+
+/* ── SETUP ── */
+#setup-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:2rem;gap:2rem;}
+.logo{text-align:center;animation:flicker 4s infinite;}
+.logo h1{font-family:'Orbitron',monospace;font-size:clamp(2rem,6vw,4rem);font-weight:900;color:var(--accent);text-shadow:var(--glow),0 0 60px rgba(0,255,136,0.2);letter-spacing:0.2em;transition:color 0.7s,text-shadow 0.7s;}
+.logo p{color:var(--dim);font-size:0.9rem;letter-spacing:0.3em;margin-top:0.5rem;}
+@keyframes flicker{0%,95%,100%{opacity:1;}96%{opacity:0.8;}97%{opacity:1;}98%{opacity:0.6;}99%{opacity:1;}}
+.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;width:100%;max-width:960px;}
+@media(max-width:600px){.setup-grid{grid-template-columns:1fr;}}
+.setup-section{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:1.5rem;transition:background 0.7s,border-color 0.7s;}
+.setup-section h3{font-family:'Orbitron',monospace;font-size:0.7rem;color:var(--accent);letter-spacing:0.2em;margin-bottom:1rem;text-transform:uppercase;transition:color 0.7s;}
+label{display:block;font-size:0.75rem;color:var(--dim);margin-bottom:0.4rem;letter-spacing:0.1em;}
+input,select,textarea{width:100%;background:#06060e;border:1px solid var(--border);border-radius:3px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:0.85rem;padding:0.6rem 0.8rem;margin-bottom:1rem;outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 10px rgba(0,255,136,0.1);}
+select option{background:#06060e;}
+.world-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:0.6rem;grid-column:1/-1;}
+@media(max-width:700px){.world-cards{grid-template-columns:1fr 1fr;}}
+.world-card{background:#06060e;border:1px solid var(--border);border-radius:5px;padding:0.85rem;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden;}
+.world-card::after{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.3s;background:rgba(var(--accent-rgb,0,255,136),0.04);}
+.world-card:hover{border-color:var(--dim);transform:translateY(-2px);}
+.world-card.selected{border-color:var(--accent);box-shadow:var(--glow);}
+.world-card.selected::after{opacity:1;}
+.world-card .world-icon{font-size:1.6rem;margin-bottom:0.4rem;}
+.world-card .world-name{font-family:'Orbitron',monospace;font-size:0.58rem;color:var(--accent);letter-spacing:0.12em;margin-bottom:0.25rem;transition:color 0.7s;}
+.world-card .world-desc{font-size:0.65rem;color:var(--dim);line-height:1.4;}
+.model-row{display:flex;gap:0.5rem;align-items:flex-end;margin-bottom:1rem;}
+.model-row select{margin-bottom:0;flex:1;}
+.btn-start{font-family:'Orbitron',monospace;font-size:1rem;font-weight:700;letter-spacing:0.3em;padding:1rem 3rem;background:transparent;border:2px solid var(--accent);color:var(--accent);cursor:pointer;border-radius:3px;transition:all 0.3s;text-transform:uppercase;position:relative;overflow:hidden;}
+.btn-start::before{content:'';position:absolute;inset:0;background:var(--accent);transform:translateX(-100%);transition:transform 0.3s;z-index:-1;}
+.btn-start:hover{color:var(--bg);box-shadow:var(--glow);}
+.btn-start:hover::before{transform:translateX(0);}
+.btn-start:disabled{opacity:0.4;cursor:not-allowed;}
+.api-notice{font-size:0.65rem;color:var(--dim);padding:0.5rem;border:1px dashed var(--border);border-radius:3px;line-height:1.5;margin-top:0.5rem;}
+.api-notice a{color:var(--accent3);}
+
+/* ── ROMANCE SETUP ── */
+.romance-setup{background:rgba(123,97,255,0.04);border:1px solid rgba(123,97,255,0.15);border-radius:5px;margin-top:1rem;overflow:hidden;transition:border-color 0.2s;}
+.romance-setup-header{display:flex;align-items:center;justify-content:space-between;padding:0.65rem 1rem;cursor:pointer;font-family:'Orbitron',monospace;font-size:0.58rem;color:var(--accent3);letter-spacing:0.15em;transition:background 0.2s;}
+.romance-setup-header:hover{background:rgba(123,97,255,0.06);}
+.romance-toggle-arrow{transition:transform 0.25s;font-size:0.75rem;}
+.romance-toggle-arrow.open{transform:rotate(180deg);}
+#romance-setup-body{padding:0 1rem 1rem 1rem;}
+
+/* ── NPC ATTRACTION in library ── */
+.nlib-attraction{display:flex;align-items:center;gap:0.5rem;margin-top:0.5rem;padding-top:0.5rem;border-top:1px solid rgba(255,255,255,0.04);}
+.nlib-attraction-label{font-family:'Orbitron',monospace;font-size:0.42rem;color:var(--dim);letter-spacing:0.1em;white-space:nowrap;}
+.nlib-attraction-bar{flex:1;height:3px;background:rgba(255,255,255,0.05);border-radius:2px;overflow:hidden;}
+.nlib-attraction-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--accent3),var(--accent2));transition:width 0.6s;}
+.nlib-attraction-val{font-family:'Orbitron',monospace;font-size:0.44rem;color:var(--accent3);width:20px;text-align:right;}
+.nlib-attraction-label-text{font-size:0.55rem;color:var(--accent3);font-style:italic;}
+
+/* ── GAME SCREEN ── */
+#game-screen{display:none;flex-direction:column;height:100vh;}
+
+/* ── HEADER ── */
+.game-header{display:flex;flex-direction:column;border-bottom:1px solid var(--border);background:var(--panel);flex-shrink:0;transition:background 0.7s,border-color 0.7s;position:relative;}
+.game-header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0.3;}
+
+/* Top row of header */
+.header-top{display:flex;align-items:center;justify-content:space-between;padding:0 1.2rem;height:46px;}
+.header-left{flex:1;min-width:0;display:flex;align-items:center;gap:0.5rem;}
+.btn-world-switch{display:flex;align-items:center;gap:0.6rem;background:none;border:none;cursor:pointer;padding:0.3rem 0.5rem;border-radius:3px;transition:background 0.2s;max-width:100%;}
+.btn-world-switch:hover{background:rgba(255,255,255,0.04);}
+#header-world-icon{font-size:1.3rem;flex-shrink:0;}
+.world-label{font-family:'Orbitron',monospace;font-size:0.6rem;color:var(--accent);letter-spacing:0.2em;transition:color 0.7s;}
+.npc-label{font-size:0.62rem;color:var(--dim);}
+.drawer-arrow{color:var(--dim);font-size:0.8rem;flex-shrink:0;transition:transform 0.3s;}
+#world-drawer.open .drawer-arrow{transform:rotate(180deg);}
+.header-right{display:flex;gap:0.6rem;align-items:center;}
+.token-counter{font-family:'Orbitron',monospace;font-size:0.5rem;padding:0.2rem 0.55rem;border-radius:2px;border:1px solid var(--border);color:var(--dim);letter-spacing:0.08em;display:flex;align-items:center;gap:0.35rem;}
+.token-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);flex-shrink:0;transition:background 0.7s;}
+.model-badge-sm{font-family:'Orbitron',monospace;font-size:0.5rem;padding:0.2rem 0.55rem;border-radius:2px;border:1px solid var(--border);color:var(--dim);letter-spacing:0.08em;}
+.save-indicator{display:flex;align-items:center;gap:0.4rem;font-family:'Orbitron',monospace;font-size:0.5rem;color:var(--dim);letter-spacing:0.15em;opacity:0;transition:opacity 0.5s;}
+.save-indicator.visible{opacity:1;}
+.save-dot{width:5px;height:5px;background:var(--accent);border-radius:50%;animation:savepulse 1.5s ease-out forwards;}
+@keyframes savepulse{0%{opacity:1;transform:scale(1);}100%{opacity:0.4;transform:scale(0.8);}}
+.btn-reset{font-family:'Share Tech Mono',monospace;font-size:0.65rem;padding:0.2rem 0.55rem;background:transparent;border:1px solid var(--border);color:var(--dim);cursor:pointer;border-radius:2px;transition:all 0.2s;letter-spacing:0.08em;}
+.btn-reset:hover{border-color:var(--accent2);color:var(--accent2);}
+
+/* ── STATS BAR (second row of header) ── */
+.header-stats-bar{display:flex;align-items:center;gap:0;padding:0 1.2rem;height:32px;border-top:1px solid rgba(255,255,255,0.04);overflow-x:auto;scrollbar-width:none;}
+.header-stats-bar::-webkit-scrollbar{display:none;}
+.hstat{display:flex;align-items:center;gap:0.5rem;padding:0 0.9rem;border-right:1px solid var(--border);flex-shrink:0;}
+.hstat:first-child{padding-left:0;}
+.hstat-label{font-family:'Orbitron',monospace;font-size:0.45rem;color:var(--dim);letter-spacing:0.15em;white-space:nowrap;}
+.hstat-bar-wrap{width:52px;height:3px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;}
+.hstat-fill{height:100%;border-radius:2px;transition:width 0.6s cubic-bezier(0.4,0,0.2,1),background 0.7s;}
+.hstat-fill.hp{background:var(--accent);}
+.hstat-fill.rep{background:var(--accent3);}
+.hstat-fill.fear{background:var(--accent2);}
+.hstat-val{font-family:'Orbitron',monospace;font-size:0.5rem;color:var(--text);width:20px;text-align:right;}
+
+/* NPC Library button in header */
+.btn-npc-lib{display:flex;align-items:center;gap:0.4rem;padding:0 0.9rem;background:none;border:none;border-right:1px solid var(--border);cursor:pointer;color:var(--dim);font-family:'Orbitron',monospace;font-size:0.45rem;letter-spacing:0.12em;transition:color 0.2s;flex-shrink:0;height:100%;}
+.btn-npc-lib:hover{color:var(--accent);}
+.btn-npc-lib .nlib-count{display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.06);border-radius:2px;padding:0.1rem 0.3rem;font-size:0.44rem;color:var(--accent);min-width:14px;}
+
+/* NPC chips row */
+.header-npcs-row{display:flex;align-items:center;gap:0.4rem;padding:0 0.9rem;flex:1;overflow-x:auto;scrollbar-width:none;}
+.header-npcs-row::-webkit-scrollbar{display:none;}
+.npc-chip{display:flex;align-items:center;gap:0.35rem;padding:0.18rem 0.55rem;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:20px;cursor:pointer;transition:all 0.2s;flex-shrink:0;white-space:nowrap;}
+.npc-chip:hover{border-color:var(--accent);background:rgba(255,255,255,0.05);}
+.npc-chip.relation-friendly{border-color:rgba(0,255,136,0.25);}
+.npc-chip.relation-hostile{border-color:rgba(255,107,53,0.3);}
+.npc-chip.relation-neutral{border-color:var(--border);}
+.npc-chip.relation-suspicious{border-color:rgba(245,197,24,0.3);}
+.npc-chip-avatar{font-size:0.75rem;line-height:1;}
+.npc-chip-name{font-family:'Share Tech Mono',monospace;font-size:0.55rem;color:var(--text);}
+.npc-chip-rel{font-size:0.45rem;color:var(--dim);}
+
+/* ── NPC LIBRARY PANEL ── */
+#npc-lib-panel{position:fixed;top:0;right:0;height:100%;width:380px;max-width:95vw;background:var(--panel);border-left:1px solid var(--border);z-index:600;transform:translateX(100%);transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);display:flex;flex-direction:column;overflow:hidden;}
+#npc-lib-panel.open{transform:translateX(0);}
+#npc-lib-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:599;opacity:0;pointer-events:none;transition:opacity 0.3s;backdrop-filter:blur(2px);}
+#npc-lib-backdrop.open{opacity:1;pointer-events:all;}
+.nlib-header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.3rem;border-bottom:1px solid var(--border);flex-shrink:0;}
+.nlib-title{font-family:'Orbitron',monospace;font-size:0.62rem;color:var(--accent);letter-spacing:0.2em;}
+.nlib-close{background:none;border:1px solid var(--border);color:var(--dim);width:26px;height:26px;border-radius:2px;cursor:pointer;font-size:0.75rem;transition:all 0.2s;display:flex;align-items:center;justify-content:center;}
+.nlib-close:hover{border-color:var(--accent2);color:var(--accent2);}
+.nlib-list{flex:1;overflow-y:auto;padding:0.8rem;display:flex;flex-direction:column;gap:0.6rem;}
+.nlib-list::-webkit-scrollbar{width:3px;}
+.nlib-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.nlib-card{background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:6px;padding:0.9rem;position:relative;overflow:hidden;transition:border-color 0.2s;}
+.nlib-card::before{content:'';position:absolute;top:0;left:0;bottom:0;width:3px;transition:background 0.3s;}
+.nlib-card.rel-friendly::before{background:var(--accent);}
+.nlib-card.rel-neutral::before{background:var(--dim);}
+.nlib-card.rel-hostile::before{background:var(--accent2);}
+.nlib-card.rel-suspicious::before{background:#f5c518;}
+.nlib-card.rel-fearful::before{background:var(--accent3);}
+.nlib-card-top{display:flex;align-items:flex-start;gap:0.8rem;margin-bottom:0.6rem;}
+.nlib-avatar{font-size:1.8rem;line-height:1;flex-shrink:0;}
+.nlib-info{flex:1;min-width:0;}
+.nlib-name{font-family:'Cinzel',serif;font-size:0.82rem;color:var(--accent);margin-bottom:0.15rem;transition:color 0.7s;}
+.nlib-role{font-size:0.6rem;color:var(--dim);letter-spacing:0.05em;margin-bottom:0.25rem;}
+.nlib-rel-badge{display:inline-flex;align-items:center;gap:0.3rem;font-family:'Orbitron',monospace;font-size:0.42rem;letter-spacing:0.1em;padding:0.15rem 0.4rem;border-radius:2px;}
+.nlib-rel-badge.rel-friendly{background:rgba(0,255,136,0.08);color:var(--accent);border:1px solid rgba(0,255,136,0.2);}
+.nlib-rel-badge.rel-neutral{background:rgba(255,255,255,0.04);color:var(--dim);border:1px solid var(--border);}
+.nlib-rel-badge.rel-hostile{background:rgba(255,107,53,0.08);color:var(--accent2);border:1px solid rgba(255,107,53,0.2);}
+.nlib-rel-badge.rel-suspicious{background:rgba(245,197,24,0.07);color:#f5c518;border:1px solid rgba(245,197,24,0.2);}
+.nlib-rel-badge.rel-fearful{background:rgba(123,97,255,0.08);color:var(--accent3);border:1px solid rgba(123,97,255,0.2);}
+.nlib-rel-score{display:flex;align-items:center;gap:0.4rem;margin-top:0.4rem;}
+.nlib-rel-bar{flex:1;height:3px;background:rgba(255,255,255,0.05);border-radius:2px;overflow:hidden;}
+.nlib-rel-fill{height:100%;border-radius:2px;transition:width 0.5s;}
+.nlib-rel-num{font-family:'Orbitron',monospace;font-size:0.45rem;color:var(--dim);width:24px;text-align:right;}
+.nlib-desc{font-size:0.62rem;color:var(--dim);line-height:1.55;margin-bottom:0.5rem;}
+.nlib-facts{list-style:none;display:flex;flex-direction:column;gap:0.25rem;}
+.nlib-fact{font-size:0.58rem;color:var(--dim);padding-left:0.8rem;position:relative;line-height:1.4;}
+.nlib-fact::before{content:'›';position:absolute;left:0;color:var(--accent);opacity:0.6;}
+.nlib-turns{font-family:'Orbitron',monospace;font-size:0.42rem;color:var(--dim);letter-spacing:0.08em;margin-top:0.4rem;opacity:0.7;}
+.nlib-empty{text-align:center;padding:2rem;color:var(--dim);font-size:0.7rem;font-style:italic;}
+
+/* NPC chip tooltip */
+.npc-chip-tooltip{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--border);border-radius:5px;padding:0.6rem 0.8rem;min-width:180px;max-width:240px;z-index:200;pointer-events:none;opacity:0;transition:opacity 0.15s;box-shadow:0 8px 24px rgba(0,0,0,0.5);}
+.npc-chip:hover .npc-chip-tooltip{opacity:1;}
+.npc-chip-wrap{position:relative;}
+.ntt-name{font-family:'Cinzel',serif;font-size:0.72rem;color:var(--accent);margin-bottom:0.25rem;}
+.ntt-role{font-size:0.58rem;color:var(--dim);margin-bottom:0.3rem;}
+.ntt-rel{font-size:0.58rem;color:var(--text);margin-bottom:0.3rem;}
+.ntt-fact{font-size:0.55rem;color:var(--dim);line-height:1.4;font-style:italic;}
+
+/* ── GAME BODY ── */
+.game-body{display:flex;flex:1;overflow:hidden;}
+
+/* ── SIDEBAR (hidden — moved to settings panel) ── */
+.sidebar{display:none;}
+
+/* ── SETTINGS PANEL ── */
+#settings-panel{position:fixed;top:0;right:0;height:100%;width:360px;max-width:95vw;background:var(--panel);border-left:1px solid var(--border);z-index:650;transform:translateX(100%);transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);display:flex;flex-direction:column;overflow:hidden;}
+#settings-panel.open{transform:translateX(0);}
+#settings-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:649;opacity:0;pointer-events:none;transition:opacity 0.3s;backdrop-filter:blur(2px);}
+#settings-backdrop.open{opacity:1;pointer-events:all;}
+.settings-header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.3rem;border-bottom:1px solid var(--border);flex-shrink:0;}
+.settings-title{font-family:'Orbitron',monospace;font-size:0.62rem;color:var(--accent);letter-spacing:0.2em;}
+.settings-close{background:none;border:1px solid var(--border);color:var(--dim);width:26px;height:26px;border-radius:2px;cursor:pointer;font-size:0.75rem;transition:all 0.2s;display:flex;align-items:center;justify-content:center;}
+.settings-close:hover{border-color:var(--accent2);color:var(--accent2);}
+.settings-body{flex:1;overflow-y:auto;padding:1.2rem;display:flex;flex-direction:column;gap:1.2rem;-webkit-overflow-scrolling:touch;}
+.settings-body::-webkit-scrollbar{width:3px;}
+.settings-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.settings-section h4{font-family:'Orbitron',monospace;font-size:0.5rem;color:var(--accent);letter-spacing:0.25em;margin-bottom:0.7rem;padding-bottom:0.35rem;border-bottom:1px solid var(--border);text-transform:uppercase;transition:color 0.7s;}
+.btn-settings{font-family:'Share Tech Mono',monospace;font-size:0.65rem;padding:0.2rem 0.6rem;background:transparent;border:1px solid var(--border);color:var(--dim);cursor:pointer;border-radius:2px;transition:all 0.2s;display:flex;align-items:center;gap:0.4rem;}
+.btn-settings:hover{border-color:var(--accent);color:var(--accent);}
+
+.sidebar-section h4{font-family:'Orbitron',monospace;font-size:0.5rem;color:var(--accent);letter-spacing:0.25em;margin-bottom:0.7rem;padding-bottom:0.35rem;border-bottom:1px solid var(--border);text-transform:uppercase;transition:color 0.7s;}
+
+/* NPC Card */
+.npc-card{background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:5px;padding:1rem;text-align:center;position:relative;overflow:hidden;}
+.npc-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0.5;transition:background 0.7s;}
+.npc-avatar{font-size:2.2rem;margin-bottom:0.5rem;line-height:1;}
+.npc-name{font-family:'Cinzel',serif;font-size:0.85rem;color:var(--accent);margin-bottom:0.2rem;transition:color 0.7s;}
+.npc-role{font-size:0.6rem;color:var(--dim);letter-spacing:0.08em;}
+
+/* Stats */
+.stat-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;}
+.stat-label{font-size:0.6rem;color:var(--dim);width:38px;flex-shrink:0;}
+.stat-bar{flex:1;height:4px;background:rgba(255,255,255,0.05);margin:0 0.5rem;border-radius:2px;overflow:hidden;}
+.stat-fill{height:100%;background:var(--accent);border-radius:2px;transition:width 0.6s cubic-bezier(0.4,0,0.2,1),background 0.7s;}
+.stat-val{font-size:0.6rem;color:var(--text);width:22px;text-align:right;flex-shrink:0;}
+
+/* Memory Bank */
+.memory-panel{background:rgba(0,0,0,0.25);border:1px solid var(--border);border-radius:4px;padding:0.7rem;font-size:0.6rem;color:var(--dim);line-height:1.5;position:relative;}
+.memory-panel .memory-label{font-family:'Orbitron',monospace;font-size:0.48rem;color:var(--accent3);letter-spacing:0.15em;margin-bottom:0.4rem;display:flex;justify-content:space-between;align-items:center;transition:color 0.7s;}
+.memory-panel .memory-text{color:var(--text);font-size:0.62rem;line-height:1.6;opacity:0.75;}
+.memory-empty{color:var(--dim);font-size:0.62rem;font-style:italic;}
+.context-bar{display:flex;align-items:center;gap:0.4rem;margin-top:0.5rem;}
+.context-fill-wrap{flex:1;height:3px;background:rgba(255,255,255,0.05);border-radius:2px;overflow:hidden;}
+.context-fill{height:100%;background:var(--accent);border-radius:2px;transition:width 0.5s,background 0.3s;}
+.context-fill.warn{background:#f5c518;}
+.context-fill.danger{background:#e55a00;}
+.context-pct{font-size:0.5rem;color:var(--dim);font-family:'Orbitron',monospace;}
+
+/* Lore */
+.lore-list{list-style:none;display:flex;flex-direction:column;gap:0.35rem;}
+.lore-item{font-size:0.65rem;color:var(--dim);padding:0.35rem 0.5rem;border-left:2px solid var(--border);line-height:1.4;transition:border-color 0.3s,color 0.3s;}
+.lore-item.new{border-left-color:var(--accent);color:var(--text);}
+
+/* ── MAIN GAME AREA ── */
+.game-main{display:flex;flex-direction:column;overflow:hidden;position:relative;flex:1;}
+
+/* LOG AREA */
+.log-area{flex:1;overflow-y:auto;padding:1rem 1.2rem 1rem;display:flex;flex-direction:column;gap:0.9rem;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+.log-area::-webkit-scrollbar{width:4px;}
+.log-area::-webkit-scrollbar-track{background:transparent;}
+.log-area::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+/* Messages */
+.message{animation:slideIn 0.3s ease;max-width:100%;}
+@keyframes slideIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+.message.system{background:rgba(0,0,0,0.2);border:1px solid rgba(255,255,255,0.06);border-radius:6px;padding:1rem 1.2rem;position:relative;overflow:hidden;}
+.message.system::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);border-radius:0 2px 2px 0;transition:background 0.7s;}
+.message.system .msg-header{font-family:'Orbitron',monospace;font-size:0.5rem;color:var(--accent);letter-spacing:0.2em;margin-bottom:0.6rem;display:flex;align-items:center;gap:0.5rem;transition:color 0.7s;}
+.message.system .msg-header::after{content:'';flex:1;height:1px;background:var(--border);}
+.message.system .msg-body{font-size:0.875rem;line-height:1.75;color:var(--text);white-space:pre-wrap;}
+
+.message.player{align-self:flex-end;background:rgba(123,97,255,0.06);border:1px solid rgba(123,97,255,0.15);border-radius:6px;padding:0.65rem 1rem;max-width:78%;position:relative;}
+.message.player::before{content:'';position:absolute;right:0;top:0;bottom:0;width:3px;background:var(--accent3);border-radius:2px 0 0 2px;}
+.message.player .msg-header{font-size:0.5rem;color:var(--accent3);letter-spacing:0.15em;margin-bottom:0.3rem;font-family:'Orbitron',monospace;}
+.message.player .msg-body{font-size:0.85rem;color:var(--text);}
+
+.message.thinking{display:flex;align-items:center;gap:0.75rem;padding:0.6rem 1rem;color:var(--dim);font-size:0.7rem;}
+.dots{display:flex;gap:4px;}
+.dot{width:5px;height:5px;background:var(--accent);border-radius:50%;animation:pulse 1.2s infinite;transition:background 0.7s;}
+.dot:nth-child(2){animation-delay:0.2s;}
+.dot:nth-child(3){animation-delay:0.4s;}
+@keyframes pulse{0%,80%,100%{opacity:0.3;transform:scale(0.8);}40%{opacity:1;transform:scale(1);}}
+
+.message.summary{background:rgba(123,97,255,0.04);border:1px dashed rgba(123,97,255,0.2);border-radius:5px;padding:0.6rem 1rem;font-size:0.68rem;color:var(--dim);font-style:italic;display:flex;align-items:center;gap:0.5rem;}
+.message.summary::before{content:'◈';color:var(--accent3);font-style:normal;flex-shrink:0;}
+
+/* ── INPUT AREA ── */
+.choices-area{padding:0.7rem 1rem;border-top:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;gap:0.45rem;transition:background 0.7s,border-color 0.7s;flex-shrink:0;}
+.choices-label{font-size:0.52rem;color:var(--dim);letter-spacing:0.2em;font-family:'Orbitron',monospace;}
+.custom-input-row{display:flex;gap:0.5rem;align-items:stretch;}
+.custom-input-row textarea{flex:1;margin-bottom:0;font-size:0.92rem;padding:0.65rem 0.9rem;border-color:rgba(255,255,255,0.07);background:rgba(0,0,0,0.3);border-radius:4px;resize:none;min-height:44px;max-height:120px;overflow-y:auto;line-height:1.45;font-family:'Share Tech Mono',monospace;color:var(--text);}
+.custom-input-row textarea:focus{border-color:var(--accent);box-shadow:0 0 12px rgba(var(--accent-rgb,0,255,136),0.12);outline:none;}
+.btn-send{font-family:'Orbitron',monospace;font-size:0.58rem;letter-spacing:0.1em;padding:0 1rem;background:var(--accent);border:none;color:var(--bg);cursor:pointer;border-radius:4px;font-weight:700;transition:opacity 0.2s,background 0.7s;white-space:nowrap;min-height:44px;align-self:flex-end;}
+.btn-send:hover{opacity:0.85;}
+.btn-send:disabled{opacity:0.4;cursor:not-allowed;}
+
+/* Quick actions (hidden) */
+.quick-actions{display:none;}
+.qa-btn{display:none;}
+
+/* Error */
+.error-msg{background:rgba(255,107,53,0.08);border:1px solid rgba(255,107,53,0.3);border-radius:4px;padding:0.6rem 1rem;font-size:0.75rem;color:var(--accent2);}
+
+/* Scroll to bottom button */
+#scroll-btn{position:absolute;bottom:80px;right:12px;width:36px;height:36px;border-radius:50%;background:var(--panel);border:1px solid var(--border);color:var(--dim);font-size:1rem;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:100;transition:all 0.2s;box-shadow:0 2px 8px rgba(0,0,0,0.5);}
+#scroll-btn.visible{display:flex;}
+#scroll-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+/* Bigger AI message body on mobile */
+.message.system .msg-body{font-size:0.9rem;line-height:1.8;color:var(--text);white-space:pre-wrap;}
+.message.player .msg-body{font-size:0.88rem;color:var(--text);}
+
+/* Turn counter badge */
+.turn-badge{font-family:'Orbitron',monospace;font-size:0.45rem;padding:0.15rem 0.4rem;border-radius:2px;border:1px solid var(--border);color:var(--dim);letter-spacing:0.1em;}
+
+/* ── WORLD DRAWER ── */
+#world-drawer{position:fixed;inset:0;z-index:500;pointer-events:none;}
+#world-drawer.open{pointer-events:all;}
+#world-drawer-backdrop{position:absolute;inset:0;background:rgba(0,0,0,0.65);opacity:0;transition:opacity 0.3s;backdrop-filter:blur(3px);}
+#world-drawer.open #world-drawer-backdrop{opacity:1;}
+#world-drawer-panel{position:absolute;top:0;right:0;height:100%;width:340px;max-width:92vw;background:var(--panel);border-left:1px solid var(--border);display:flex;flex-direction:column;transform:translateX(100%);transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);overflow-y:auto;}
+#world-drawer.open #world-drawer-panel{transform:translateX(0);}
+.drawer-header{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 1.4rem;border-bottom:1px solid var(--border);flex-shrink:0;}
+.drawer-title{font-family:'Orbitron',monospace;font-size:0.62rem;color:var(--accent);letter-spacing:0.2em;transition:color 0.7s;}
+.drawer-close{background:none;border:1px solid var(--border);color:var(--dim);width:26px;height:26px;border-radius:2px;cursor:pointer;font-size:0.75rem;transition:all 0.2s;display:flex;align-items:center;justify-content:center;}
+.drawer-close:hover{border-color:var(--accent2);color:var(--accent2);}
+.drawer-notice{font-size:0.65rem;color:var(--dim);padding:0.65rem 1.4rem;border-bottom:1px solid var(--border);line-height:1.5;}
+#drawer-world-list{display:flex;flex-direction:column;gap:0;padding:0.65rem;flex:1;}
+.drawer-world-item{display:flex;align-items:center;gap:0.85rem;padding:0.75rem 0.9rem;border:1px solid transparent;border-radius:4px;cursor:pointer;transition:all 0.2s;margin-bottom:0.3rem;}
+.drawer-world-item:hover{background:rgba(255,255,255,0.03);border-color:var(--border);}
+.drawer-world-item.active{background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.1);}
+.dw-icon{font-size:1.5rem;flex-shrink:0;}
+.dw-info{flex:1;min-width:0;}
+.dw-name{font-family:'Orbitron',monospace;font-size:0.58rem;color:var(--accent);letter-spacing:0.1em;margin-bottom:0.15rem;transition:color 0.7s;}
+.dw-desc{font-size:0.62rem;color:var(--dim);line-height:1.35;}
+.dw-save{font-size:0.52rem;color:var(--accent3);margin-top:0.15rem;letter-spacing:0.05em;transition:color 0.7s;}
+.dw-arrow{color:var(--dim);font-size:0.7rem;flex-shrink:0;}
+.drawer-world-item.active .dw-arrow{color:var(--accent);}
+</style>
+</head>
+<body>
+
+<!-- SETUP SCREEN -->
+<div id="setup-screen">
+  <div class="logo">
+    <h1>NPC LIVES</h1>
+    <p>// ТЫ НЕ ИГРОК. ТЫ — ПЕРСОНАЖ ВНУТРИ //</p>
+  </div>
+  <div class="setup-grid">
+    <div class="setup-section" style="grid-column:1/-1;">
+      <h3>⬡ Выбери игровой мир</h3>
+      <div class="world-cards" id="world-cards"></div>
+    </div>
+    <div class="setup-section" style="grid-column:1/-1;">
+      <h3>◈ Твой персонаж</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;">
+        <div>
+          <label>Имя персонажа</label>
+          <input type="text" id="npc-name" placeholder="Кто ты в этом мире?" />
+          <label>Роль / профессия</label>
+          <input type="text" id="npc-role" placeholder="Кузнец, стражник, торговец..." />
+          <label>Возраст</label>
+          <input type="text" id="npc-age" placeholder="25 лет" />
+          <label>Пол</label>
+          <select id="npc-gender">
+            <option value="">— не указывать —</option>
+            <option value="женщина">Женщина</option>
+            <option value="мужчина">Мужчина</option>
+            <option value="небинарный">Небинарный</option>
+            <option value="другое">Другое (укажи в описании)</option>
+          </select>
+        </div>
+        <div>
+          <label>Внешность <span style="color:var(--dim);font-size:0.6rem;">(AI учтёт при описаниях)</span></label>
+          <textarea id="npc-appearance" rows="3" placeholder="Цвет волос, глаз, телосложение, особые черты, стиль одежды..."></textarea>
+          <label>Характер <span style="color:var(--dim);font-size:0.6rem;">(влияет на диалоги и реакции NPC)</span></label>
+          <textarea id="npc-personality" rows="3" placeholder="Дерзкая и саркастичная? Тихая и наблюдательная? Харизматичная авантюристка?..."></textarea>
+        </div>
+      </div>
+      <!-- Romance / Attraction settings -->
+      <div class="romance-setup" id="romance-setup-block">
+        <div class="romance-setup-header" onclick="toggleRomanceSetup()">
+          <span>&#10084; Романтика и влечение</span>
+          <span class="romance-toggle-arrow" id="romance-arrow">▾</span>
+        </div>
+        <div id="romance-setup-body" style="display:none;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-top:0.8rem;">
+            <div>
+              <label>Романтический интерес к <span style="color:var(--dim);font-size:0.6rem;">(кому может понравиться твой персонаж)</span></label>
+              <select id="npc-attracted-to">
+                <option value="">— любой / не важно —</option>
+                <option value="мужчинам">Мужчинам</option>
+                <option value="женщинам">Женщинам</option>
+                <option value="всем">Всем (пансексуален/на)</option>
+                <option value="никому">Не интересует романтика</option>
+              </select>
+              <label style="margin-top:0.5rem;">Уровень откровенности</label>
+              <select id="npc-romance-level">
+                <option value="pg13">PG-13 — флирт, намёки, не более</option>
+                <option value="r">R — страсть, поцелуи, сцены "за кадром"</option>
+                <option value="adult">Взрослый — подробные романтические сцены</option>
+              </select>
+            </div>
+            <div>
+              <label>Стиль флирта / романтики</label>
+              <select id="npc-flirt-style">
+                <option value="">— не задавать —</option>
+                <option value="дерзкая и прямолинейная">Дерзкая и прямолинейная</option>
+                <option value="загадочная и манящая">Загадочная и манящая</option>
+                <option value="нежная и романтичная">Нежная и романтичная</option>
+                <option value="саркастичная, скрывающая чувства">Саркастичная, скрывающая чувства</option>
+                <option value="неловкая и искренняя">Неловкая и искренняя</option>
+                <option value="холодная снаружи, пылкая внутри">Холодная снаружи, пылкая внутри</option>
+              </select>
+              <label style="margin-top:0.5rem;">Дополнительно <span style="color:var(--dim);font-size:0.6rem;">(любые предпочтения)</span></label>
+              <input type="text" id="npc-romance-notes" placeholder="Например: хочу романтическую линию с злодеем..." />
+            </div>
+          </div>
+          <div class="api-notice" style="margin-top:0.7rem;border-color:rgba(123,97,255,0.3);">
+            &#10084; AI будет учитывать внешность и характер твоего персонажа при описании реакций NPC, флирте и романтических сценах. NPC могут влюбляться, ревновать, отвергать — всё зависит от истории.
+          </div>
+        </div>
+      </div>
+      <label style="margin-top:0.8rem;">Предыстория <span style="color:var(--dim);font-size:0.6rem;">(необязательно)</span></label>
+      <textarea id="npc-backstory" rows="2" placeholder="Откуда ты, что знаешь об этом мире..."></textarea>
+    </div>
+    <div class="setup-section">
+      <h3>⟁ AI Мастер игры</h3>
+      <label>Провайдер</label>
+      <select id="provider-select" onchange="updateModels()">
+        <option value="groq">Groq (быстро, бесплатно)</option>
+        <option value="deepseek">DeepSeek (api.deepseek.com)</option>
+        <option value="openrouter">OpenRouter (много моделей)</option>
+        <option value="custom">Custom URL</option>
+      </select>
+      <label>Модель</label>
+      <div class="model-row"><select id="model-select"></select></div>
+      <label>API Ключ</label>
+      <div id="key-area">
+        <input type="password" id="api-key" placeholder="sk-..." autocomplete="off" />
+      </div>
+      <div class="api-notice" style="margin-top:0.5rem;">
+        🔑 Groq: <a href="https://console.groq.com" target="_blank">console.groq.com</a> &nbsp;·&nbsp;
+        DeepSeek: <a href="https://platform.deepseek.com/api_keys" target="_blank">platform.deepseek.com</a> &nbsp;·&nbsp;
+        OpenRouter: <a href="https://openrouter.ai/keys" target="_blank">openrouter.ai/keys</a>
+      </div>
+      <div id="custom-url-row" style="display:none;margin-top:1rem;">
+        <label>Base URL</label>
+        <input type="text" id="custom-url" placeholder="https://api.example.com/v1" />
+      </div>
+    </div>
+  </div>
+  <button class="btn-start" onclick="startGame()">▶ ВОЙТИ В МИР</button>
+</div>
+
+<!-- WORLD DRAWER -->
+<div id="world-drawer">
+  <div id="world-drawer-backdrop" onclick="closeDrawer()"></div>
+  <div id="world-drawer-panel">
+    <div class="drawer-header">
+      <span class="drawer-title">⬡ СМЕНИТЬ МИР</span>
+      <button class="drawer-close" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-notice">Прогресс сохранён. При смене мира начнётся новая история.</div>
+    <div id="drawer-world-list"></div>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game-screen">
+  <div class="game-header">
+    <!-- Row 1: World + model info + controls -->
+    <div class="header-top">
+      <div class="header-left">
+        <button class="btn-world-switch" onclick="openDrawer()">
+          <span id="header-world-icon">🌍</span>
+          <div>
+            <div class="world-label" id="header-world">—</div>
+            <div class="npc-label" id="header-npc">—</div>
+          </div>
+          <span class="drawer-arrow">▾</span>
+        </button>
+      </div>
+      <div class="header-right">
+        <div class="save-indicator" id="save-indicator"><span class="save-dot"></span><span>СОХРАНЕНО</span></div>
+        <div class="token-counter" id="token-counter"><span class="token-dot"></span><span id="token-text">0 ток.</span></div>
+        <div class="model-badge-sm" id="header-model">—</div>
+        <button class="btn-reset" onclick="restartTurn()" title="Повторить последний ход">↺</button>
+        <button class="btn-settings" onclick="openSettings()" title="Настройки">⚙</button>
+        <button class="btn-reset" onclick="resetGame()">&#8617; МЕНЮ</button>
+      </div>
+    </div>
+    <!-- Row 2: Stats + NPC chips -->
+    <div class="header-stats-bar">
+      <div class="hstat">
+        <span class="hstat-label">HP</span>
+        <div class="hstat-bar-wrap"><div class="hstat-fill hp" id="hstat-hp" style="width:100%"></div></div>
+        <span class="hstat-val" id="hstat-hp-val">100</span>
+      </div>
+      <div class="hstat">
+        <span class="hstat-label">РЕП</span>
+        <div class="hstat-bar-wrap"><div class="hstat-fill rep" id="hstat-rep" style="width:60%"></div></div>
+        <span class="hstat-val" id="hstat-rep-val">60</span>
+      </div>
+      <div class="hstat">
+        <span class="hstat-label">СТРАХ</span>
+        <div class="hstat-bar-wrap"><div class="hstat-fill fear" id="hstat-fear" style="width:20%"></div></div>
+        <span class="hstat-val" id="hstat-fear-val">20</span>
+      </div>
+      <button class="btn-npc-lib" onclick="openNpcLib()">
+        &#128101; NPC <span class="nlib-count" id="nlib-count">0</span>
+      </button>
+      <div class="header-npcs-row" id="header-npcs-row">
+        <span style="font-size:0.55rem;color:var(--dim);font-family:'Share Tech Mono',monospace;white-space:nowrap;">Встреченные персонажи появятся здесь...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NPC Library Panel -->
+  <div id="npc-lib-backdrop" onclick="closeNpcLib()"></div>
+  <div id="npc-lib-panel">
+    <div class="nlib-header">
+      <span class="nlib-title">&#128101; БИБЛИОТЕКА NPC</span>
+      <button class="nlib-close" onclick="closeNpcLib()">&#10005;</button>
+    </div>
+    <div class="nlib-list" id="nlib-list">
+      <div class="nlib-empty">NPC появятся по мере развития истории...</div>
+    </div>
+  </div>
+
+  <!-- Settings Panel -->
+  <div id="settings-backdrop" onclick="closeSettings()"></div>
+  <div id="settings-panel">
+    <div class="settings-header">
+      <span class="settings-title">⚙ НАСТРОЙКИ</span>
+      <button class="settings-close" onclick="closeSettings()">✕</button>
+    </div>
+    <div class="settings-body">
+      <!-- Character info -->
+      <div class="settings-section">
+        <h4>◈ Персонаж</h4>
+        <div class="npc-card">
+          <div class="npc-avatar" id="npc-avatar">🧙</div>
+          <div class="npc-name" id="sidebar-npc-name">—</div>
+          <div class="npc-role" id="sidebar-npc-role">—</div>
+        </div>
+      </div>
+      <!-- Stats -->
+      <div class="settings-section">
+        <h4>⚡ Состояние</h4>
+        <div class="stat-row"><span class="stat-label">HP</span><div class="stat-bar"><div class="stat-fill" id="stat-hp" style="width:100%"></div></div><span class="stat-val" id="stat-hp-val">100</span></div>
+        <div class="stat-row"><span class="stat-label">Репут.</span><div class="stat-bar"><div class="stat-fill" id="stat-rep" style="width:60%;background:var(--accent3)"></div></div><span class="stat-val" id="stat-rep-val">60</span></div>
+        <div class="stat-row"><span class="stat-label">Страх</span><div class="stat-bar"><div class="stat-fill" id="stat-fear" style="width:20%;background:var(--accent2)"></div></div><span class="stat-val" id="stat-fear-val">20</span></div>
+      </div>
+      <!-- Memory -->
+      <div class="settings-section">
+        <h4>🧠 Память (контекст)</h4>
+        <div class="memory-panel">
+          <div class="memory-label">
+            <span>КРАТКОЕ РЕЗЮМЕ</span>
+            <span id="mem-turns" style="color:var(--dim)">ход 0</span>
+          </div>
+          <div id="memory-text" class="memory-empty">Нет данных...</div>
+          <div class="context-bar">
+            <div class="context-fill-wrap"><div class="context-fill" id="context-fill" style="width:0%"></div></div>
+            <span class="context-pct" id="context-pct">0%</span>
+          </div>
+        </div>
+      </div>
+      <!-- AI Settings -->
+      <div class="settings-section">
+        <h4>🤖 AI параметры</h4>
+        <div style="display:flex;flex-direction:column;gap:0.5rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:0.62rem;color:var(--dim);">Провайдер</span>
+            <span id="settings-provider" style="font-family:'Orbitron',monospace;font-size:0.55rem;color:var(--accent);">—</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:0.62rem;color:var(--dim);">Модель</span>
+            <span id="settings-model" style="font-family:'Orbitron',monospace;font-size:0.55rem;color:var(--accent3);">—</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:0.62rem;color:var(--dim);">Токенов использовано</span>
+            <span id="settings-tokens" style="font-family:'Orbitron',monospace;font-size:0.55rem;color:var(--text);">0</span>
+          </div>
+        </div>
+      </div>
+      <!-- Lore -->
+      <div class="settings-section">
+        <h4>📜 Журнал событий</h4>
+        <ul class="lore-list" id="lore-list"><li class="lore-item">Ожидание начала...</li></ul>
+      </div>
+      <!-- NPC Library button -->
+      <div class="settings-section">
+        <h4>👥 Персонажи</h4>
+        <button onclick="openNpcLib();closeSettings();" style="width:100%;padding:0.65rem;background:rgba(255,255,255,0.03);border:1px solid var(--border);color:var(--text);font-family:'Orbitron',monospace;font-size:0.58rem;letter-spacing:0.1em;border-radius:4px;cursor:pointer;transition:all 0.2s;">
+          👥 БИБЛИОТЕКА NPC <span id="settings-npc-count" style="color:var(--accent);">(0)</span>
+        </button>
+      </div>
+      <!-- Clear log -->
+      <div class="settings-section">
+        <h4>🗑 Действия</h4>
+        <button onclick="clearLog()" style="width:100%;padding:0.55rem;background:rgba(255,107,53,0.05);border:1px solid rgba(255,107,53,0.2);color:var(--accent2);font-family:'Share Tech Mono',monospace;font-size:0.65rem;border-radius:4px;cursor:pointer;transition:all 0.2s;margin-bottom:0.5rem;">🗑 Очистить экран чата</button>
+        <button onclick="exportSave()" style="width:100%;padding:0.55rem;background:rgba(0,0,0,0.2);border:1px solid var(--border);color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:0.65rem;border-radius:4px;cursor:pointer;transition:all 0.2s;">💾 Экспорт сохранения</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="game-body">
+    <div class="sidebar"></div>
+    <div class="game-main">
+      <button id="scroll-btn" onclick="scrollLog(true)" title="Вниз">↓</button>
+      <div class="log-area" id="log-area"></div>
+      <div class="choices-area" id="choices-area">
+        <div class="choices-label">// ЗАГРУЗКА... //</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// WORLDS
+// ═══════════════════════════════════════════
+const WORLDS = [
+  { id:'witcher', icon:'⚔️', name:'THE WITCHER', desc:'Тёмное фэнтези. Монстры, политика, неоднозначность.', details:`Мир охвачен войнами. Ведьмаки — мутанты-охотники на монстров — презираемы и нужны. Магия опасна. Нильфгаард наступает с юга. Шпионы, интриги и чума.`, npcAvatar:'🗡️', defaultNpc:'Трактирщик', defaultRole:'Владелец таверны "Сломанный меч"', themeClass:'theme-witcher' },
+  { id:'cyberpunk', icon:'🤖', name:'CYBERPUNK 2077', desc:'Найт-Сити. Корпорации, импланты, неон и смерть.', details:`Найт-Сити — мегаполис корпораций. Militech, Arasaka правят всем. Импланты вместо тела. Банды контролируют районы. V — легенда баров.`, npcAvatar:'🦾', defaultNpc:'Фиксер', defaultRole:'Посредник на рынке Уотсона', themeClass:'theme-cyberpunk' },
+  { id:'skyrim', icon:'🐉', name:'SKYRIM', desc:'Нордский эпос. Драконы, гражданская война, тайны.', details:`Гражданская война: Легион против Буревестника. Альдуин вернулся. Довакин появился. Маги, воины, воры и убийцы делят власть.`, npcAvatar:'🏔️', defaultNpc:'Страж', defaultRole:'Солдат гарнизона Вайтрана', themeClass:'theme-skyrim' },
+  { id:'fallout', icon:'☢️', name:'FALLOUT', desc:'Постапокалипсис. Пустошь, рейдеры, мутанты.', details:`2287 год. Ядерная война. Супермутанты, гули, рейдеры. Институт делает синтов. Братство Стали держит технологии. Выживание — единственный закон.`, npcAvatar:'🏚️', defaultNpc:'Торговец', defaultRole:'Скупщик хлама в Даймонд-Сити', themeClass:'theme-fallout' },
+  { id:'mass-effect', icon:'🚀', name:'MASS EFFECT', desc:'Космоопера. Альянс, Жнецы, судьба галактики.', details:`Галактика в хрупком мире рас. Жнецы уничтожают цивилизации каждые 50,000 лет. Шепард стоит между галактикой и гибелью. Цитадель — центр всего.`, npcAvatar:'👽', defaultNpc:'Офицер', defaultRole:'Офицер связи Альянса на Цитадели', themeClass:'theme-mass-effect' },
+  { id:'dark-souls', icon:'💀', name:'DARK SOULS', desc:'Угасающий огонь. Безнадёжность, смерть, боги.', details:`Огонь угасает. Нежить встаёт. Лордраш рушится. Гвин пожертвовал собой. Каждый живой — герой или пустая оболочка. Смерть — начало нового цикла.`, npcAvatar:'🕯️', defaultNpc:'Торговец', defaultRole:'Последний торговец в Анор Лондо', themeClass:'theme-dark-souls' },
+  { id:'rdr2', icon:'🤠', name:'RED DEAD REDEMPTION 2', desc:'Дикий Запад 1899 года. Банды, честь, закат эпохи.', details:`1899 год. Дикий Запад умирает. Банда Датча скрывается. Пинкертоны прочёсывают горы. Артур Морган пытается выжить. Железные дороги захватывают свободные земли.`, npcAvatar:'🐴', defaultNpc:'Бармен', defaultRole:'Хозяин салуна в Родосе', themeClass:'theme-rdr2' },
+  { id:'elden-ring', icon:'⭕', name:'ELDEN RING', desc:'Земли Между. Разбитое кольцо, демиги, безумие.', details:`Кольцо Элден разбито. Золотой порядок рухнул. Демиги воюют за осколки Руны Великой. Земли Между охвачены проклятием. Грейс ведёт достойных к Эрдтри.`, npcAvatar:'🌟', defaultNpc:'Купец', defaultRole:'Странствующий торговец у Столбов Памяти', themeClass:'theme-elden-ring' },
+  { id:'metro', icon:'🚇', name:'МЕТРО', desc:'Московское метро после апокалипсиса. Выживание.', details:`2033 год. Ядерная война. Выжившие в тоннелях метро. Ганза, красные, Четвёртый Рейх делят станции. Тёмные терроризируют ВДНХ. Артём пытается спасти станцию.`, npcAvatar:'🔦', defaultNpc:'Сталкер', defaultRole:'Разведчик станции ВДНХ', themeClass:'theme-metro' },
+  { id:'witcher3', icon:'🌿', name:'ВЕДЬМАК 3: СЕРДЦА ИЗ КАМНЯ', desc:'Мастер Зеркал. Проклятье. Цена желаний.', details:`Гюнтер о'Дим — Мастер Зеркал. Ольгерд продал душу, командует Котами. Воронья слобода кишит преступниками. Магия и обереги переплетаются. Никому нельзя доверять.`, npcAvatar:'🪞', defaultNpc:'Контрабандист', defaultRole:'Торговец зельями в Вороньей слободе', themeClass:'theme-witcher3' }
+];
+
+const PROVIDER_MODELS = {
+  groq:[{id:'llama-3.3-70b-versatile',name:'Llama 3.3 70B Versatile'},{id:'llama-3.1-8b-instant',name:'Llama 3.1 8B Instant'},{id:'mixtral-8x7b-32768',name:'Mixtral 8x7B'},{id:'gemma2-9b-it',name:'Gemma 2 9B'},{id:'llama3-70b-8192',name:'Llama 3 70B'}],
+  deepseek:[{id:'deepseek-chat',name:'DeepSeek V3 (Chat)'},{id:'deepseek-reasoner',name:'DeepSeek R1 (Reasoner)'},{id:'deepseek-v4-flash',name:'DeepSeek V4 Flash'}],
+  openrouter:[{id:'deepseek/deepseek-r1',name:'DeepSeek R1'},{id:'deepseek/deepseek-chat',name:'DeepSeek V3'},{id:'meta-llama/llama-3.3-70b-instruct',name:'Llama 3.3 70B'},{id:'mistralai/mixtral-8x22b-instruct',name:'Mixtral 8x22B'},{id:'google/gemma-3-27b-it',name:'Gemma 3 27B'},{id:'anthropic/claude-haiku-4-5-20251001',name:'Claude Haiku 4.5'},{id:'openai/gpt-4o-mini',name:'GPT-4o Mini'}],
+  custom:[{id:'custom-model',name:'Укажите модель ниже'}]
+};
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let gameState = {
+  world:null, npcName:'', npcRole:'', npcBackstory:'',
+  // Character identity
+  npcAge:'', npcGender:'', npcAppearance:'', npcPersonality:'',
+  // Romance settings
+  npcAttractedTo:'', npcRomanceLevel:'pg13', npcFlirtStyle:'', npcRomanceNotes:'',
+  provider:'groq', model:'', apiKey:'', customUrl:'',
+  history:[],
+  summary:'',
+  summaryTurn:0,
+  stats:{hp:100,rep:60,fear:20},
+  lore:[], turn:0,
+  totalTokensUsed:0,
+  npcLibrary:[]
+};
+
+const HISTORY_WINDOW = 5;   // keep last 5 pairs = 10 messages
+const SUMMARIZE_EVERY = 4;  // summarise when 4 pairs accumulate beyond window
+
+// ═══════════════════════════════════════════
+// AES-256-GCM KEY ENCRYPTION
+// ═══════════════════════════════════════════
+let _unlockedApiKey = null;
+async function deriveKey(pin,salt){const enc=new TextEncoder();const km=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function encryptKey(apiKey,pin){const enc=new TextEncoder();const salt=crypto.getRandomValues(new Uint8Array(16));const iv=crypto.getRandomValues(new Uint8Array(12));const key=await deriveKey(pin,salt);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(apiKey));const buf=new Uint8Array(16+12+ct.byteLength);buf.set(salt,0);buf.set(iv,16);buf.set(new Uint8Array(ct),28);return btoa(String.fromCharCode(...buf));}
+async function decryptKey(blob,pin){const buf=Uint8Array.from(atob(blob),c=>c.charCodeAt(0));const salt=buf.slice(0,16);const iv=buf.slice(16,28);const ct=buf.slice(28);const key=await deriveKey(pin,salt);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct);return new TextDecoder().decode(pt);}
+function hasStoredKey(){return!!localStorage.getItem('npc_key_enc');}
+async function saveEncryptedKey(apiKey,pin){localStorage.setItem('npc_key_enc',await encryptKey(apiKey,pin));}
+async function unlockKey(){const pin=document.getElementById('pin-unlock').value;const blob=localStorage.getItem('npc_key_enc');if(!pin||!blob)return;try{_unlockedApiKey=await decryptKey(blob,pin);document.getElementById('key-locked-ui').style.display='none';document.getElementById('key-unlocked-ui').style.display='block';document.getElementById('pin-unlock').value='';}catch(e){const i=document.getElementById('pin-unlock');i.style.borderColor='var(--accent2)';i.placeholder='✕ Неверный PIN';i.value='';setTimeout(()=>{i.style.borderColor='';i.placeholder='Введи PIN...';},2000);}}
+function lockKey(){_unlockedApiKey=null;document.getElementById('key-unlocked-ui').style.display='none';document.getElementById('key-locked-ui').style.display='block';}
+function forgetKey(){if(!confirm('Удалить сохранённый ключ?'))return;localStorage.removeItem('npc_key_enc');_unlockedApiKey=null;document.getElementById('key-locked-ui').style.display='none';document.getElementById('key-unlocked-ui').style.display='none';document.getElementById('key-new-ui').style.display='block';}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+function init(){
+  renderWorldCards();updateModels();
+  const sp=localStorage.getItem('npc_provider');
+  if(sp){document.getElementById('provider-select').value=sp;updateModels();}
+  const sk=localStorage.getItem('npc_api_key');
+  if(sk){const el=document.getElementById('api-key');if(el)el.value=sk;}
+}
+
+function toggleRomanceSetup(){
+  const body=document.getElementById('romance-setup-body');
+  const arrow=document.getElementById('romance-arrow');
+  const isOpen=body.style.display!=='none';
+  body.style.display=isOpen?'none':'block';
+  arrow.classList.toggle('open',!isOpen);
+}
+
+function renderWorldCards(){
+  const c=document.getElementById('world-cards');
+  c.innerHTML=WORLDS.map(w=>`<div class="world-card" id="wcard-${w.id}" onclick="selectWorld('${w.id}')"><div class="world-icon">${w.icon}</div><div class="world-name">${w.name}</div><div class="world-desc">${w.desc}</div></div>`).join('');
+  selectWorld(WORLDS[0].id);
+}
+
+function selectWorld(id){
+  document.querySelectorAll('.world-card').forEach(c=>c.classList.remove('selected'));
+  const card=document.getElementById('wcard-'+id);
+  if(card)card.classList.add('selected');
+  gameState.world=WORLDS.find(w=>w.id===id);
+  applyWorldTheme(gameState.world);
+  const n=document.getElementById('npc-name'),r=document.getElementById('npc-role');
+  if(!n.value)n.value=gameState.world.defaultNpc;
+  if(!r.value)r.value=gameState.world.defaultRole;
+}
+
+function applyWorldTheme(world){
+  if(!world)return;
+  document.body.className=document.body.className.replace(/theme-\S+/g,'').trim();
+  if(world.themeClass)document.body.classList.add(world.themeClass);
+}
+
+function updateModels(){
+  const p=document.getElementById('provider-select').value;
+  document.getElementById('model-select').innerHTML=(PROVIDER_MODELS[p]||[]).map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+  document.getElementById('custom-url-row').style.display=p==='custom'?'block':'none';
+}
+
+// ═══════════════════════════════════════════
+// START GAME
+// ═══════════════════════════════════════════
+async function startGame(){
+  const npcName=document.getElementById('npc-name').value.trim();
+  const npcRole=document.getElementById('npc-role').value.trim();
+  if(!gameState.world)return alert('Выбери мир!');
+  if(!npcName)return alert('Введи имя персонажа!');
+  const apiKey=document.getElementById('api-key').value.trim();
+  if(!apiKey)return alert('Введи API ключ!');
+  gameState.npcName=npcName;
+  gameState.npcRole=npcRole||gameState.world.defaultRole;
+  gameState.npcBackstory=document.getElementById('npc-backstory').value.trim();
+  gameState.npcAge=document.getElementById('npc-age').value.trim();
+  gameState.npcGender=document.getElementById('npc-gender').value;
+  gameState.npcAppearance=document.getElementById('npc-appearance').value.trim();
+  gameState.npcPersonality=document.getElementById('npc-personality').value.trim();
+  gameState.npcAttractedTo=document.getElementById('npc-attracted-to').value;
+  gameState.npcRomanceLevel=document.getElementById('npc-romance-level').value;
+  gameState.npcFlirtStyle=document.getElementById('npc-flirt-style').value;
+  gameState.npcRomanceNotes=document.getElementById('npc-romance-notes').value.trim();
+  gameState.provider=document.getElementById('provider-select').value;
+  gameState.model=document.getElementById('model-select').value;
+  gameState.apiKey=apiKey;
+  gameState.customUrl=document.getElementById('custom-url').value.trim();
+  gameState.history=[];gameState.summary='';gameState.summaryTurn=0;
+  gameState.stats={hp:100,rep:60,fear:20};gameState.lore=[];gameState.turn=0;gameState.totalTokensUsed=0;gameState.npcLibrary=[];
+  localStorage.setItem('npc_provider',gameState.provider);
+  if(gameState.apiKey)localStorage.setItem('npc_api_key',gameState.apiKey);
+  document.getElementById('setup-screen').style.display='none';
+  document.getElementById('game-screen').style.display='flex';
+  applyWorldTheme(gameState.world);
+  updateGameHeader();updateSidebar();updateMemoryPanel();
+  document.getElementById('log-area').innerHTML='';
+  initScrollListener();
+  const existingSave=loadSave(gameState.world.id);
+  if(existingSave&&existingSave.npcName===gameState.npcName){
+    gameState.history=existingSave.history||[];
+    gameState.summary=existingSave.summary||'';
+    gameState.summaryTurn=existingSave.summaryTurn||0;
+    gameState.stats=existingSave.stats||{hp:100,rep:60,fear:20};
+    gameState.lore=existingSave.lore||[];
+    gameState.turn=existingSave.turn||0;
+    gameState.totalTokensUsed=existingSave.totalTokensUsed||0;
+    gameState.npcLibrary=existingSave.npcLibrary||[];
+    updateSidebar();updateLoreList();updateMemoryPanel();updateTokenCounter();
+    updateNpcChips();updateNpcLibPanel();
+    document.getElementById('log-area').innerHTML=existingSave.logHtml||'';
+    const log=document.getElementById('log-area');
+    const b=document.createElement('div');b.className='message summary';
+    b.innerHTML=`Прогресс восстановлен · ход ${gameState.turn} · ${gameState.npcName} в мире ${gameState.world.name}`;
+    log.appendChild(b);scrollLog();showChoices();
+  } else {
+    sendInitialNarration();
+  }
+}
+
+function resetGame(){
+  if(!confirm('Выйти в главное меню? Прогресс сохранён.'))return;
+  saveProgress();
+  document.getElementById('game-screen').style.display='none';
+  document.getElementById('setup-screen').style.display='flex';
+  if(gameState.world)applyWorldTheme(gameState.world);
+  // Pre-fill api key field so user doesn't have to re-enter
+  const keyEl=document.getElementById('api-key');
+  if(keyEl&&gameState.apiKey)keyEl.value=gameState.apiKey;
+}
+
+function restartTurn(){
+  // Retry last turn - remove last AI message and re-send
+  if(gameState.history.length>=2){
+    const last=gameState.history[gameState.history.length-1];
+    if(last.role==='assistant'){
+      gameState.history.pop();
+      const userMsg=gameState.history[gameState.history.length-1];
+      if(userMsg&&userMsg.role==='user'){
+        gameState.history.pop();
+        const log=document.getElementById('log-area');
+        // Remove last 2 rendered messages
+        const msgs=log.querySelectorAll('.message:not(.thinking)');
+        if(msgs.length>=2){msgs[msgs.length-1].remove();msgs[msgs.length-2].remove();}
+        makeChoice(userMsg.content);
+        return;
+      }
+    }
+  }
+  // Fallback - just retry initial narration
+  document.getElementById('log-area').innerHTML='';
+  gameState.history=[];gameState.turn=0;
+  sendInitialNarration();
+}
+
+function updateGameHeader(){
+  document.getElementById('header-world-icon').textContent=gameState.world.icon;
+  document.getElementById('header-world').textContent=gameState.world.name;
+  document.getElementById('header-npc').textContent=gameState.npcName+' · '+gameState.npcRole;
+  document.getElementById('header-model').textContent=gameState.provider.toUpperCase()+' · '+gameState.model.split('/').pop();
+}
+
+function updateSidebar(){
+  document.getElementById('npc-avatar').textContent=gameState.world.npcAvatar;
+  document.getElementById('sidebar-npc-name').textContent=gameState.npcName;
+  document.getElementById('sidebar-npc-role').textContent=gameState.npcRole;
+  document.getElementById('stat-hp').style.width=gameState.stats.hp+'%';
+  document.getElementById('stat-hp-val').textContent=gameState.stats.hp;
+  document.getElementById('stat-rep').style.width=gameState.stats.rep+'%';
+  document.getElementById('stat-rep-val').textContent=gameState.stats.rep;
+  document.getElementById('stat-fear').style.width=gameState.stats.fear+'%';
+  document.getElementById('stat-fear-val').textContent=gameState.stats.fear;
+  updateTopBarStats();updateSettingsPanel();
+}
+
+function updateTopBarStats(){
+  const s=gameState.stats;
+  const hpEl=document.getElementById('hstat-hp');
+  const repEl=document.getElementById('hstat-rep');
+  const fearEl=document.getElementById('hstat-fear');
+  if(hpEl){hpEl.style.width=s.hp+'%';}
+  if(repEl){repEl.style.width=s.rep+'%';}
+  if(fearEl){fearEl.style.width=s.fear+'%';}
+  const hpV=document.getElementById('hstat-hp-val');
+  const repV=document.getElementById('hstat-rep-val');
+  const fearV=document.getElementById('hstat-fear-val');
+  if(hpV)hpV.textContent=s.hp;
+  if(repV)repV.textContent=s.rep;
+  if(fearV)fearV.textContent=s.fear;
+}
+
+// Relation label
+function relLabel(r){
+  const map={friendly:'Дружелюбен',neutral:'Нейтрален',hostile:'Враждебен',suspicious:'Подозревает',fearful:'Боится'};
+  return map[r]||'Нейтрален';
+}
+function relColor(r){
+  const map={friendly:'var(--accent)',neutral:'var(--dim)',hostile:'var(--accent2)',suspicious:'#f5c518',fearful:'var(--accent3)'};
+  return map[r]||'var(--dim)';
+}
+
+function updateNpcChips(){
+  const row=document.getElementById('header-npcs-row');
+  const count=document.getElementById('nlib-count');
+  if(!row)return;
+  const lib=gameState.npcLibrary;
+  if(count)count.textContent=lib.length;
+  if(lib.length===0){
+    row.innerHTML='<span style="font-size:0.55rem;color:var(--dim);font-family:\'Share Tech Mono\',monospace;white-space:nowrap;">Встреченные персонажи появятся здесь...</span>';
+    return;
+  }
+  // Show last 8 NPCs sorted by lastSeen desc
+  const sorted=[...lib].sort((a,b)=>b.lastSeen-a.lastSeen).slice(0,8);
+  row.innerHTML=sorted.map(n=>`
+    <div class="npc-chip-wrap">
+      <div class="npc-chip relation-${n.relation}" onclick="openNpcLib('${n.id}')">
+        <span class="npc-chip-avatar">${n.avatar}</span>
+        <span class="npc-chip-name">${n.name}</span>
+        <span class="npc-chip-rel" style="color:${relColor(n.relation)}">${relLabel(n.relation).toLowerCase()}</span>
+      </div>
+      <div class="npc-chip-tooltip">
+        <div class="ntt-name">${n.avatar} ${n.name}</div>
+        <div class="ntt-role">${n.role}</div>
+        <div class="ntt-rel" style="color:${relColor(n.relation)}">Отношение: ${relLabel(n.relation)}</div>
+        ${n.facts[0]?`<div class="ntt-fact">"${n.facts[0]}"</div>`:''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateNpcLibPanel(){
+  const list=document.getElementById('nlib-list');
+  if(!list)return;
+  const lib=gameState.npcLibrary;
+  if(lib.length===0){list.innerHTML='<div class="nlib-empty">NPC появятся по мере развития истории...</div>';return;}
+  const sorted=[...lib].sort((a,b)=>b.lastSeen-a.lastSeen);
+  list.innerHTML=sorted.map(n=>{
+    const relFill=n.relationScore+'%';
+    let fillColor='var(--accent)';
+    if(n.relation==='hostile')fillColor='var(--accent2)';
+    else if(n.relation==='suspicious')fillColor='#f5c518';
+    else if(n.relation==='fearful')fillColor='var(--accent3)';
+    else if(n.relation==='neutral')fillColor='var(--dim)';
+
+    const attrScore=n.attractionScore||0;
+    const showAttraction=attrScore>0||gameState.npcRomanceLevel!=='';
+    const attrLabel=attrScore>=80?'Без ума от тебя':attrScore>=60?'Явно заинтересован':attrScore>=40?'Замечает тебя':attrScore>=20?'Едва обращает внимание':'Не проявляет интереса';
+
+    return`<div class="nlib-card rel-${n.relation}" id="nlcard-${n.id}">
+      <div class="nlib-card-top">
+        <div class="nlib-avatar">${n.avatar}</div>
+        <div class="nlib-info">
+          <div class="nlib-name">${n.name}</div>
+          <div class="nlib-role">${n.role}</div>
+          <span class="nlib-rel-badge rel-${n.relation}">${relLabel(n.relation).toUpperCase()}</span>
+          <div class="nlib-rel-score">
+            <div class="nlib-rel-bar"><div class="nlib-rel-fill" style="width:${relFill};background:${fillColor}"></div></div>
+            <span class="nlib-rel-num">${n.relationScore}</span>
+          </div>
+        </div>
+      </div>
+      ${showAttraction?`<div class="nlib-attraction">
+        <span class="nlib-attraction-label">&#10084; ВЛЕЧЕНИЕ</span>
+        <div class="nlib-attraction-bar"><div class="nlib-attraction-fill" style="width:${attrScore}%"></div></div>
+        <span class="nlib-attraction-val">${attrScore}</span>
+        <span class="nlib-attraction-label-text">${attrLabel}</span>
+      </div>`:''}
+      ${n.facts.length>0?`<ul class="nlib-facts" style="margin-top:0.6rem;">${n.facts.map(f=>`<li class="nlib-fact">${f}</li>`).join('')}</ul>`:''}
+      <div class="nlib-turns">Встречен: ход ${n.firstSeen+1} · Последнее: ход ${n.lastSeen+1}</div>
+    </div>`;
+  }).join('');
+}
+
+function openNpcLib(scrollToId){
+  document.getElementById('npc-lib-panel').classList.add('open');
+  document.getElementById('npc-lib-backdrop').classList.add('open');
+  updateNpcLibPanel();
+  if(scrollToId){
+    setTimeout(()=>{
+      const el=document.getElementById('nlcard-'+scrollToId);
+      if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+    },200);
+  }
+}
+
+function closeNpcLib(){
+  document.getElementById('npc-lib-panel').classList.remove('open');
+  document.getElementById('npc-lib-backdrop').classList.remove('open');
+}
+
+// ═══════════════════════════════════════════
+// CONTEXT / TOKEN MANAGEMENT
+// ═══════════════════════════════════════════
+
+// Estimate tokens (rough: 1 token ≈ 4 chars)
+function estimateTokens(text){ return Math.ceil((text||'').length/4); }
+
+function getTotalContextTokens(){
+  const sysTokens=estimateTokens(buildSystemPrompt());
+  const histTokens=gameState.history.reduce((s,m)=>s+estimateTokens(m.content),0);
+  const summaryTokens=estimateTokens(gameState.summary);
+  return sysTokens+histTokens+summaryTokens;
+}
+
+function updateTokenCounter(){
+  const total=gameState.totalTokensUsed;
+  const el=document.getElementById('token-text');
+  if(el)el.textContent=total>1000?Math.round(total/100)/10+'к ток.':(total+' ток.');
+}
+
+function updateMemoryPanel(){
+  const ctxTokens=getTotalContextTokens();
+  const maxTokens=6000; // rough budget
+  const pct=Math.min(100,Math.round(ctxTokens/maxTokens*100));
+  const fill=document.getElementById('context-fill');
+  const pctEl=document.getElementById('context-pct');
+  const memText=document.getElementById('memory-text');
+  const memTurns=document.getElementById('mem-turns');
+  if(fill){fill.style.width=pct+'%';fill.className='context-fill'+(pct>80?' danger':pct>55?' warn':'');}
+  if(pctEl)pctEl.textContent=pct+'%';
+  if(memText){
+    if(gameState.summary){memText.textContent=gameState.summary;memText.className='memory-text';}
+    else{memText.textContent='Нет данных...';memText.className='memory-empty';}
+  }
+  if(memTurns)memTurns.textContent='ход '+gameState.summaryTurn+(gameState.summary?'–'+gameState.turn:'');
+}
+
+// Build the messages array sent to AI — uses summary + sliding window
+function buildMessages(){
+  const sys=buildSystemPrompt();
+  const messages=[{role:'system',content:sys}];
+  if(gameState.summary){
+    messages.push({role:'user',content:`[ПАМЯТЬ:${gameState.summaryTurn}→${gameState.turn}] ${gameState.summary}`});
+    messages.push({role:'assistant',content:'Учёл.'});
+  }
+  const win=gameState.history.slice(-(HISTORY_WINDOW*2));
+  messages.push(...win);
+  return messages;
+}
+
+// Called when history grows too long — compress older turns into summary
+async function maybeSummarize(){
+  const pairs=Math.floor(gameState.history.length/2);
+  if(pairs<=HISTORY_WINDOW+SUMMARIZE_EVERY)return;
+
+  const toCompress=gameState.history.slice(0,-(HISTORY_WINDOW*2));
+  if(toCompress.length<2)return;
+
+  const prev=gameState.summary?`Резюме до хода ${gameState.summaryTurn}: ${gameState.summary}\n`:'';
+  const events=toCompress.map(m=>(m.role==='user'?'→':'←')+m.content.slice(0,300)).join('\n');
+  const prompt=`${prev}Новые события:\n${events}\n\nОбнови резюме (2-3 предложения, только важное): ключевые события, статус персонажа, важные NPC. Только резюме.`;
+
+  try{
+    const{baseUrl,headers,modelId}=getApiConfig();
+    const resp=await fetch(baseUrl,{method:'POST',headers,body:JSON.stringify({model:modelId,messages:[{role:'user',content:prompt}],max_tokens:180,temperature:0.2})});
+    if(!resp.ok)return;
+    const data=await resp.json();
+    gameState.summary=data.choices[0].message.content.trim();
+    gameState.summaryTurn=gameState.turn;
+    gameState.history=gameState.history.slice(-(HISTORY_WINDOW*2));
+    const log=document.getElementById('log-area');
+    const notice=document.createElement('div');
+    notice.className='message summary';
+    notice.innerHTML='◈ Память сжата';
+    log.appendChild(notice);
+    updateMemoryPanel();updateTokenCounter();
+  }catch(e){console.warn('Summary failed:',e);}
+}
+
+// ═══════════════════════════════════════════
+// API CONFIG & CALL
+// ═══════════════════════════════════════════
+function getApiConfig(){
+  const{provider,model,apiKey,customUrl}=gameState;
+  if(provider==='groq')return{baseUrl:'https://api.groq.com/openai/v1/chat/completions',headers:{'Authorization':`Bearer ${apiKey}`,'Content-Type':'application/json'},modelId:model};
+  if(provider==='deepseek')return{baseUrl:'https://api.deepseek.com/chat/completions',headers:{'Authorization':`Bearer ${apiKey}`,'Content-Type':'application/json'},modelId:model};
+  if(provider==='openrouter')return{baseUrl:'https://openrouter.ai/api/v1/chat/completions',headers:{'Authorization':`Bearer ${apiKey}`,'Content-Type':'application/json','HTTP-Referer':'https://claude.ai','X-Title':'NPC Lives Quest'},modelId:model};
+  return{baseUrl:(customUrl||'https://api.openai.com/v1')+'/chat/completions',headers:{'Authorization':`Bearer ${apiKey}`,'Content-Type':'application/json'},modelId:model};
+}
+
+function diagnoseError(err, status, provider){
+  const msg = (err&&err.message)||String(err)||'';
+  // Network / CORS / Failed to fetch
+  if(!status && (msg.includes('fetch')||msg.includes('network')||msg.includes('NetworkError')||msg==='')){
+    const tips={
+      groq:'Groq может быть заблокирован — попробуй VPN или смени провайдера.',
+      deepseek:'Нет соединения с api.deepseek.com — возможно, нужен VPN.',
+      openrouter:'Не удалось подключиться к openrouter.ai — проверь интернет или VPN.',
+      custom:'Не удалось подключиться к указанному URL. Проверь адрес сервера.'
+    };
+    return `🌐 Нет соединения с сервером AI\n\n⚠️ Частая причина: файл открыт через file:// — браузер блокирует запросы к внешним API. Открой файл через локальный сервер (например VS Code Live Server) или загрузи на хостинг.\n\n${tips[provider]||'Проверь интернет-соединение.'}`;
+  }
+  if(status===401) return `🔑 Неверный API ключ\nПроверь ключ — он должен быть активен на сайте провайдера.`;
+  if(status===403) return `🚫 Доступ запрещён (403)\nАккаунт заблокирован или нет прав на эту модель.`;
+  if(status===404) return `❓ Модель не найдена (404)\nВыбранная модель недоступна. Попробуй другую модель.`;
+  if(status===413) return `📦 Запрос слишком длинный (413)\nИстория переполнена. Нажми ⚙ → "Очистить чат".`;
+  if(status===429) return `⏳ Превышен лимит запросов (429)\nПодожди 30–60 секунд и попробуй снова.`;
+  if(status===500) return `💥 Ошибка сервера AI (500)\nПровайдер временно не работает. Подожди минуту.`;
+  if(status===502||status===503||status===504) return `🔧 Сервер AI недоступен (${status})\nТехнические работы или перегрузка. Попробуй позже.`;
+  if(status) return `⚠️ Ошибка HTTP ${status}\n${msg||'Неизвестная ошибка сервера.'}`;
+  return `⚠️ ${msg||'Неизвестная ошибка'}\nПопробуй нажать ⚙ и проверить настройки.`;
+}
+
+async function callAI(messages){
+  const{baseUrl,headers,modelId,provider}=getApiConfig();
+  const trimmed=messages.map(m=>{
+    if(m.role==='assistant'){
+      return{...m,content:m.content.replace(/\{[\s\S]*?"h(?:p)?"[\s\S]*?\}/,'').trim()};
+    }
+    return m;
+  });
+  let resp, status=0;
+  try{
+    resp=await fetch(baseUrl,{method:'POST',headers,body:JSON.stringify({model:modelId,messages:trimmed,max_tokens:900,temperature:0.85})});
+    status=resp.status;
+  }catch(fetchErr){
+    throw new Error(diagnoseError(fetchErr, 0, gameState.provider));
+  }
+  if(!resp.ok){
+    const errBody=await resp.json().catch(()=>({}));
+    const rawMsg=errBody.error?.message||'';
+    throw new Error(diagnoseError(new Error(rawMsg), status, gameState.provider));
+  }
+  const data=await resp.json();
+  if(data.usage){gameState.totalTokensUsed+=(data.usage.total_tokens||0);updateTokenCounter();}
+  else{
+    const outLen=data.choices[0].message.content.length;
+    gameState.totalTokensUsed+=Math.ceil(outLen/4)+trimmed.reduce((s,m)=>s+Math.ceil((m.content||'').length/4),0);
+    updateTokenCounter();
+  }
+  return data.choices[0].message.content;
+}
+
+// ═══════════════════════════════════════════
+// SYSTEM PROMPT (compact)
+// ═══════════════════════════════════════════
+function buildSystemPrompt(){
+  const w=gameState.world;
+  // Compact character line
+  const parts=[gameState.npcName, gameState.npcRole];
+  if(gameState.npcAge) parts.push(gameState.npcAge);
+  if(gameState.npcGender) parts.push(gameState.npcGender);
+  let charLine=parts.join(', ');
+  if(gameState.npcAppearance) charLine+=`. Внешность: ${gameState.npcAppearance}`;
+  if(gameState.npcPersonality) charLine+=`. Характер: ${gameState.npcPersonality}`;
+  if(gameState.npcBackstory) charLine+=`. ${gameState.npcBackstory}`;
+
+  // Romance — one compact line only if set
+  let romLine='';
+  const romParts=[];
+  if(gameState.npcAttractedTo) romParts.push(`влечение→${gameState.npcAttractedTo}`);
+  if(gameState.npcFlirtStyle) romParts.push(gameState.npcFlirtStyle);
+  if(gameState.npcRomanceNotes) romParts.push(gameState.npcRomanceNotes);
+  const lvlMap={pg13:'флирт/намёки',r:'страсть без деталей',adult:'откровенно'};
+  if(gameState.npcRomanceLevel) romParts.push(lvlMap[gameState.npcRomanceLevel]||'');
+  if(romParts.length) romLine=`\nРом: ${romParts.filter(Boolean).join('; ')}.`;
+
+  // NPC hints — ultra-compact
+  const npcHints=gameState.npcLibrary.length
+    ? `\nNPC: ${gameState.npcLibrary.slice(0,5).map(n=>`${n.name}(${n.relation[0]}${n.attractionScore>30?'❤':''})`).join(' ')}`
+    : '';
+
+  return `Мастер иммерсивного квеста.
+МИР:${w.name}. ${w.details}
+ИГРОК:${charLine}${romLine}${npcHints}
+Игрок — NPC, не главный герой. Внешность/характер влияют на реакции.
+ОТВЕТ: нарратив 3-4 абзаца (каждый завершён) + JSON:
+{"h":HP,"r":REP,"f":FEAR,"l":"лор","n":[{"nm":"Имя","rl":"роль","av":"emoji","rel":"friendly|neutral|hostile|suspicious|fearful","rs":0-100,"as":0-100,"fc":"факт"}]}
+n[] — только NPC этого хода, макс 2. Без NPC — n:[].
+Пиши по-русски. Каждый абзац должен быть закончен — не обрывай фразы. Пиши атмосферно, с живыми деталями.`;
+}
+
+// ═══════════════════════════════════════════
+// PARSE RESPONSE
+// ═══════════════════════════════════════════
+function parseResponse(text){
+  let stats=null;
+  const jm=text.match(/\{[\s\S]*?"h"[\s\S]*?\}/);
+  if(jm){
+    try{
+      const raw=JSON.parse(jm[0]);
+      // Normalise short keys → long keys for the rest of the code
+      stats={
+        hp:raw.h??raw.hp,
+        rep:raw.r??raw.rep,
+        fear:raw.f??raw.fear,
+        lore:raw.l??raw.lore,
+        npcs:(raw.n??raw.npcs??[]).map(n=>({
+          name:n.nm??n.name,
+          role:n.rl??n.role,
+          avatar:n.av??n.avatar,
+          relation:n.rel??n.relation,
+          relationScore:n.rs??n.relationScore,
+          attractionScore:n.as??n.attractionScore,
+          fact:n.fc??n.fact
+        }))
+      };
+    }catch(e){
+      // fallback: try old long-key format
+      const simple=text.match(/\{[^{]*?"hp"[^}]*?\}/);
+      if(simple){try{stats=JSON.parse(simple[0]);}catch(e2){}}
+    }
+  }
+  // Strip JSON block from narrative
+  let narrative=text
+    .replace(/\{[\s\S]*?"h(?:p)?"[\s\S]*?\}/,'')
+    .replace(/\[ВЫБОРЫ\][\s\S]*/i,'')
+    .replace(/\[НАРРАТИВ\]/i,'')
+    .trim();
+  return{narrative,stats};
+}
+
+// ═══════════════════════════════════════════
+// GAME FLOW
+// ═══════════════════════════════════════════
+async function sendInitialNarration(){
+  showChoices([],true);addThinking();
+  const userMsg=`Начало. ${gameState.npcName}, ${gameState.npcRole}. Атмосферная сцена, открытый момент.`;
+  gameState.history.push({role:'user',content:userMsg});
+  try{
+    const response=await callAI(buildMessages());
+    removeThinking();
+    // Store only narrative in history (strip JSON to save tokens on future calls)
+    const{narrative,stats}=parseResponse(response);
+    gameState.history.push({role:'assistant',content:narrative});
+    addNarrativeMessage(narrative);
+    if(stats)updateStats(stats);
+    showChoices();gameState.turn++;
+    updateMemoryPanel();saveProgressDebounced();
+  }catch(e){removeThinking();showError(e.message);showChoices();}
+}
+
+async function makeChoice(choice){
+  addPlayerMessage(choice);showChoices([],true);addThinking();
+  gameState.history.push({role:'user',content:choice});
+  try{
+    const response=await callAI(buildMessages());
+    removeThinking();
+    const{narrative,stats}=parseResponse(response);
+    // Store only narrative in history — no JSON bloat
+    gameState.history.push({role:'assistant',content:narrative});
+    addNarrativeMessage(narrative);
+    if(stats)updateStats(stats);
+    showChoices();gameState.turn++;
+    updateMemoryPanel();
+    await maybeSummarize();
+    saveProgressDebounced();scrollLog();
+  }catch(e){removeThinking();showError(e.message);showChoices();}
+}
+
+async function sendCustom(text){if(text.trim())makeChoice(text);}
+
+// ═══════════════════════════════════════════
+// UI HELPERS
+// ═══════════════════════════════════════════
+function addNarrativeMessage(text){
+  const log=document.getElementById('log-area');
+  const div=document.createElement('div');div.className='message system';
+  div.innerHTML=`<div class="msg-header">◈ МАСТЕР · ХОД ${gameState.turn+1}</div><div class="msg-body">${text.replace(/\n/g,'<br>')}</div>`;
+  log.appendChild(div);scrollLog(true);
+}
+
+function addPlayerMessage(text){
+  const log=document.getElementById('log-area');
+  const div=document.createElement('div');div.className='message player';
+  div.innerHTML=`<div class="msg-header">▶ ${gameState.npcName.toUpperCase()}</div><div class="msg-body">${text}</div>`;
+  log.appendChild(div);scrollLog(true);
+}
+
+function addThinking(){
+  const log=document.getElementById('log-area');
+  const div=document.createElement('div');div.className='message thinking';div.id='thinking-msg';
+  div.innerHTML=`<div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span>Мастер думает...</span>`;
+  log.appendChild(div);scrollLog(true);
+}
+
+function removeThinking(){const t=document.getElementById('thinking-msg');if(t)t.remove();}
+
+function showError(msg){
+  const log=document.getElementById('log-area');
+  const div=document.createElement('div');div.className='error-msg';
+  div.style.whiteSpace='pre-wrap';
+  div.innerHTML=msg+'<br><br><button onclick="restartTurn()" style="margin-top:0.3rem;font-family:\'Orbitron\',monospace;font-size:0.55rem;padding:0.3rem 0.8rem;background:transparent;border:1px solid var(--accent2);color:var(--accent2);border-radius:3px;cursor:pointer;letter-spacing:0.1em;">↺ ПОВТОРИТЬ ХОД</button>';
+  log.appendChild(div);scrollLog(true);
+}
+
+function showChoices(choices,loading=false){
+  const area=document.getElementById('choices-area');
+  if(loading){area.innerHTML=`<div class="choices-label">// МАСТЕР ДУМАЕТ... //</div>`;return;}
+
+  area.innerHTML=`
+    <div class="choices-label">// ЧТО ДЕЛАЕШЬ? //</div>
+    <div class="custom-input-row">
+      <textarea id="custom-input" placeholder="Опиши своё действие или слова..." rows="1"
+        oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px';"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();const v=this.value.trim();if(v){sendCustom(v);this.value='';this.style.height='auto';}}"></textarea>
+      <button class="btn-send" onclick="const el=document.getElementById('custom-input');if(el.value.trim()){sendCustom(el.value.trim());el.value='';el.style.height='auto';}">▶</button>
+    </div>`;
+  setTimeout(()=>{const el=document.getElementById('custom-input');if(el)el.focus();},50);
+}
+
+function getQuickActions(){
+  const w=gameState.world?.id;
+  const map={
+    'witcher':['Подслушать разговор','Налить выпивку','Закрыть таверну','Осмотреться'],
+    'cyberpunk':['Проверить нетранс','Позвонить клиенту','Залечь на дно','Осмотреть улицу'],
+    'skyrim':['Поговорить с прохожим','Проверить снаряжение','Войти в таверну','Осмотреться'],
+    'fallout':['Проверить запасы','Осмотреть окрестности','Поторговать','Укрыться'],
+    'mass-effect':['Проверить омни-тул','Связаться с Альянсом','Осмотреть отсек','Поговорить'],
+    'dark-souls':['Развести костёр','Осмотреть окрестности','Проверить инвентарь','Двигаться дальше'],
+    'rdr2':['Зайти в салун','Осмотреть округу','Поговорить с местными','Покормить лошадь'],
+    'elden-ring':['Сесть у Места Благодати','Осмотреть руины','Проверить снаряжение','Двигаться к Эрдтри'],
+    'metro':['Проверить противогаз','Зажечь факел','Прислушаться к тоннелю','Осмотреть укрытие'],
+    'witcher3':['Осмотреть переулок','Поговорить с информатором','Проверить зелья','Укрыться']
+  };
+  return map[w]||['Осмотреться','Поговорить с кем-нибудь','Подождать','Двигаться дальше'];
+}
+
+function updateStats(stats){
+  if(stats.hp!==undefined)gameState.stats.hp=Math.max(0,Math.min(100,stats.hp));
+  if(stats.rep!==undefined)gameState.stats.rep=Math.max(0,Math.min(100,stats.rep));
+  if(stats.fear!==undefined)gameState.stats.fear=Math.max(0,Math.min(100,stats.fear));
+  if(stats.lore){gameState.lore.unshift(stats.lore);if(gameState.lore.length>8)gameState.lore.pop();updateLoreList();}
+  // Process NPC data
+  if(stats.npcs&&Array.isArray(stats.npcs)){
+    stats.npcs.forEach(n=>{
+      if(!n.name)return;
+      const existing=gameState.npcLibrary.find(e=>e.name.toLowerCase()===n.name.toLowerCase());
+      if(existing){
+        if(n.relation)existing.relation=n.relation;
+        if(n.relationScore!==undefined)existing.relationScore=n.relationScore;
+        if(n.attractionScore!==undefined)existing.attractionScore=n.attractionScore;
+        if(n.fact&&!existing.facts.includes(n.fact)){existing.facts.unshift(n.fact);if(existing.facts.length>6)existing.facts.pop();}
+        existing.lastSeen=gameState.turn;
+      } else {
+        gameState.npcLibrary.push({
+          id:Date.now()+'_'+n.name,
+          name:n.name,
+          role:n.role||'Персонаж',
+          avatar:n.avatar||'👤',
+          relation:n.relation||'neutral',
+          relationScore:n.relationScore!==undefined?n.relationScore:50,
+          attractionScore:n.attractionScore!==undefined?n.attractionScore:0,
+          description:'',
+          facts:n.fact?[n.fact]:[],
+          firstSeen:gameState.turn,
+          lastSeen:gameState.turn
+        });
+      }
+    });
+    updateNpcChips();
+    updateNpcLibPanel();
+  }
+  updateSidebar();
+  updateTopBarStats();
+}
+
+function updateLoreList(){
+  document.getElementById('lore-list').innerHTML=gameState.lore.map((l,i)=>`<li class="lore-item ${i===0?'new':''}">${l}</li>`).join('');
+}
+
+function scrollLog(force=false){
+  const log=document.getElementById('log-area');
+  const btn=document.getElementById('scroll-btn');
+  if(!log)return;
+  const atBottom=log.scrollHeight-log.scrollTop-log.clientHeight<80;
+  if(force||atBottom){
+    setTimeout(()=>{log.scrollTop=log.scrollHeight;},50);
+    if(btn)btn.classList.remove('visible');
+  } else {
+    if(btn)btn.classList.add('visible');
+  }
+}
+
+function initScrollListener(){
+  const log=document.getElementById('log-area');
+  const btn=document.getElementById('scroll-btn');
+  if(!log||!btn)return;
+  log.addEventListener('scroll',()=>{
+    const atBottom=log.scrollHeight-log.scrollTop-log.clientHeight<80;
+    btn.classList.toggle('visible',!atBottom);
+  },{passive:true});
+}
+
+function openSettings(){
+  document.getElementById('settings-panel').classList.add('open');
+  document.getElementById('settings-backdrop').classList.add('open');
+  updateSettingsPanel();
+}
+function closeSettings(){
+  document.getElementById('settings-panel').classList.remove('open');
+  document.getElementById('settings-backdrop').classList.remove('open');
+}
+function updateSettingsPanel(){
+  const sp=document.getElementById('settings-provider');
+  const sm=document.getElementById('settings-model');
+  const st=document.getElementById('settings-tokens');
+  const sc=document.getElementById('settings-npc-count');
+  if(sp)sp.textContent=gameState.provider.toUpperCase();
+  if(sm)sm.textContent=gameState.model.split('/').pop()||'—';
+  if(st)st.textContent=gameState.totalTokensUsed>1000?Math.round(gameState.totalTokensUsed/100)/10+'k':gameState.totalTokensUsed;
+  if(sc)sc.textContent='('+gameState.npcLibrary.length+')';
+}
+function clearLog(){
+  if(confirm('Очистить экран чата? История в памяти AI сохранится.'))document.getElementById('log-area').innerHTML='';
+}
+function exportSave(){
+  if(!gameState.world)return;
+  const save=localStorage.getItem('npc_save_'+gameState.world.id);
+  if(!save)return alert('Нет данных для экспорта');
+  const blob=new Blob([save],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='npc_save_'+gameState.world.id+'.json';a.click();
+}
+
+// Debounced save to prevent lag
+let _saveTimer=null;
+function saveProgressDebounced(){clearTimeout(_saveTimer);_saveTimer=setTimeout(saveProgress,1500);}
+
+function getSaveKey(worldId){return`npc_save_${worldId}`;}
+
+function saveProgress(){
+  if(!gameState.world)return;
+  const save={
+    worldId:gameState.world.id,npcName:gameState.npcName,npcRole:gameState.npcRole,
+    npcBackstory:gameState.npcBackstory,
+    npcAge:gameState.npcAge,npcGender:gameState.npcGender,
+    npcAppearance:gameState.npcAppearance,npcPersonality:gameState.npcPersonality,
+    npcAttractedTo:gameState.npcAttractedTo,npcRomanceLevel:gameState.npcRomanceLevel,
+    npcFlirtStyle:gameState.npcFlirtStyle,npcRomanceNotes:gameState.npcRomanceNotes,
+    provider:gameState.provider,model:gameState.model,
+    customUrl:gameState.customUrl,history:gameState.history,
+    summary:gameState.summary,summaryTurn:gameState.summaryTurn,
+    stats:gameState.stats,lore:gameState.lore,turn:gameState.turn,
+    totalTokensUsed:gameState.totalTokensUsed,
+    npcLibrary:gameState.npcLibrary,
+    logHtml:document.getElementById('log-area').innerHTML,savedAt:Date.now()
+  };
+  localStorage.setItem(getSaveKey(gameState.world.id),JSON.stringify(save));
+  showSaveIndicator();
+}
+
+function loadSave(worldId){const raw=localStorage.getItem(getSaveKey(worldId));if(!raw)return null;try{return JSON.parse(raw);}catch(e){return null;}}
+function hasSave(worldId){return!!localStorage.getItem(getSaveKey(worldId));}
+
+function showSaveIndicator(){
+  const el=document.getElementById('save-indicator');el.classList.add('visible');
+  const dot=el.querySelector('.save-dot');dot.style.animation='none';dot.offsetHeight;dot.style.animation='';
+  clearTimeout(el._hideTimer);el._hideTimer=setTimeout(()=>el.classList.remove('visible'),2500);
+}
+
+// ═══════════════════════════════════════════
+// WORLD DRAWER
+// ═══════════════════════════════════════════
+function openDrawer(){renderDrawerWorlds();document.getElementById('world-drawer').classList.add('open');document.body.style.overflow='hidden';}
+function closeDrawer(){document.getElementById('world-drawer').classList.remove('open');document.body.style.overflow='';}
+
+function renderDrawerWorlds(){
+  const list=document.getElementById('drawer-world-list');
+  const currentId=gameState.world?.id;
+  list.innerHTML=WORLDS.map(w=>{
+    const save=loadSave(w.id);
+    const isActive=w.id===currentId;
+    const saveInfo=save?`💾 ${save.npcName} · ход ${save.turn} · ${timeAgo(save.savedAt)}`:'— нет сохранения';
+    return`<div class="drawer-world-item ${isActive?'active':''}" onclick="switchWorld('${w.id}')"><div class="dw-icon">${w.icon}</div><div class="dw-info"><div class="dw-name">${w.name}</div><div class="dw-desc">${w.desc}</div><div class="dw-save">${saveInfo}</div></div><div class="dw-arrow">${isActive?'✓':'›'}</div></div>`;
+  }).join('');
+}
+
+function timeAgo(ts){const d=Date.now()-ts,m=Math.floor(d/60000);if(m<1)return'только что';if(m<60)return`${m} мин`;const h=Math.floor(m/60);if(h<24)return`${h} ч`;return`${Math.floor(h/24)} дн`;}
+
+async function switchWorld(worldId){
+  if(worldId===gameState.world?.id){closeDrawer();return;}
+  saveProgress();closeDrawer();
+  const world=WORLDS.find(w=>w.id===worldId);if(!world)return;
+  const save=loadSave(worldId);
+  gameState.world=world;gameState.history=[];gameState.summary='';gameState.summaryTurn=0;
+  gameState.stats={hp:100,rep:60,fear:20};gameState.lore=[];gameState.turn=0;gameState.totalTokensUsed=0;gameState.npcLibrary=[];
+  applyWorldTheme(world);
+  document.getElementById('log-area').innerHTML='';
+  document.getElementById('header-world-icon').textContent=world.icon;
+  updateGameHeader();
+  if(save){
+    gameState.npcName=save.npcName;gameState.npcRole=save.npcRole;
+    gameState.npcBackstory=save.npcBackstory||'';gameState.provider=save.provider;
+    gameState.model=save.model;gameState.customUrl=save.customUrl||'';
+    gameState.history=save.history||[];gameState.summary=save.summary||'';
+    gameState.summaryTurn=save.summaryTurn||0;
+    gameState.stats=save.stats||{hp:100,rep:60,fear:20};
+    gameState.lore=save.lore||[];gameState.turn=save.turn||0;
+    gameState.totalTokensUsed=save.totalTokensUsed||0;
+    gameState.npcLibrary=save.npcLibrary||[];
+    updateGameHeader();updateSidebar();updateLoreList();updateMemoryPanel();updateTokenCounter();
+    updateNpcChips();updateNpcLibPanel();
+    document.getElementById('log-area').innerHTML=save.logHtml||'';
+    const log=document.getElementById('log-area');
+    const b=document.createElement('div');b.className='message summary';
+    b.innerHTML=`Загрузка сохранения · ход ${gameState.turn} · ${gameState.npcName} в мире ${world.name}`;
+    log.appendChild(b);scrollLog();showChoices();
+  } else {
+    gameState.npcName=gameState.npcName||world.defaultNpc;
+    gameState.npcRole=world.defaultRole;
+    updateSidebar();updateMemoryPanel();updateNpcChips();updateNpcLibPanel();sendInitialNarration();
+  }
+}
+
+init();
+</script>
+</body>
+</html>
